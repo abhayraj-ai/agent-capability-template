@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/abhayraj-ai/agent-hub/main/schema/evals.schema.json",
+  "cases": [
+    {
+      "id": "counts-a-short-paragraph",
+      "tool": "analyze_text",
+      "arguments": { "text": "The hub calls capabilities. Each capability is a repo." },
+      "expect": { "textIncludes": ["9 words", "2 sentences"], "maxMs": 3000 }
+    }
+  ]
+}
