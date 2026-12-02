@@ -27,7 +27,7 @@ scripts/capability.mjs       embeds skills, validates against the hub schema
    - return `toolError("...")` for failures the user should hear about, and read keys with `requireEnv` so a missing key fails the call, not the build;
    - work over 60 seconds: return a job id (`mode: "async_job"`) and add a status tool.
 4. Write `skills/<name>/SKILL.md` and at least one eval case per tool, then run `npm run capability:sync`.
-5. Run the checks, deploy with `CAPABILITY_TOKENS` set, and [register it in the hub](https://github.com/abhayraj-ai/agent-hub/blob/main/docs/adding-a-capability.md).
+5. Run the checks, deploy with `CAPABILITY_TRUSTED_CALLERS` (the hub's `team_id/project`) or `CAPABILITY_TOKENS` set, and [register it in the hub](https://github.com/abhayraj-ai/agent-hub/blob/main/docs/adding-a-capability.md).
 
 ```bash
 npm run capability:check   # manifest and evals against the hub schema
@@ -49,7 +49,9 @@ curl -X POST https://<deployment>/api/mcp \
 
 ## Rules the kit enforces
 
-- `/api/mcp` returns 503 while `CAPABILITY_TOKENS` is empty and 401 for a missing or wrong token; tokens are compared in constant time.
+- `/api/mcp` returns 503 until a caller is configured and 401 for anyone else. Two ways in:
+  - **Vercel OIDC (no shared secret):** list the hub's project in `CAPABILITY_TRUSTED_CALLERS` as `team_id/project-name`. The hub sends its Vercel-signed OIDC token; the kit verifies it against Vercel's public keys and accepts only production tokens from listed projects.
+  - **Bearer tokens:** for other MCP clients, list tokens in `CAPABILITY_TOKENS`; they are compared in constant time.
 - The server is stateless (no sessions), so it runs on serverless hosts; `GET` and `DELETE` return 405.
 - Skills are embedded at build time and served as `skill://<id>/<name>` resources.
 - `/api/health` says whether each required env var is set, never its value.
